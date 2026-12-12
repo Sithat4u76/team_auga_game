@@ -1,0 +1,18 @@
+{
+  "name": "NEON DRIFT 3D",
+  "short_name": "Neon Drift",
+  "description": "3D synthwave arcade runner with an 800m Boss Fight and unlockable 3D characters.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#070415",
+  "theme_color": "#070415",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
