@@ -365,6 +365,8 @@
   const distValueEl = document.getElementById('dist-value');
   const bossDistHintEl = document.getElementById('boss-dist-hint');
   const hudCrystalsValueEl = document.getElementById('hud-crystals-value');
+  const hudLivesPillEl = document.getElementById('hud-lives-pill');
+  const hudLivesValueEl = document.getElementById('hud-lives-value');
   const speedValueEl = document.getElementById('speed-value');
   const bossHudEl = document.getElementById('boss-hud');
   const bossNameEl = document.getElementById('boss-name');
@@ -389,11 +391,14 @@
   const startScreen = document.getElementById('start-screen');
   const startBestValueEl = document.getElementById('start-best-value');
   const startWalletValueEl = document.getElementById('start-wallet-value');
+  const startLovePillEl = document.getElementById('start-love-pill');
   const startBtn = document.getElementById('start-btn');
   const openShopBtn = document.getElementById('open-shop-btn');
+  const openCodeBtn = document.getElementById('open-code-btn');
 
   const pauseScreen = document.getElementById('pause-screen');
   const resumeBtn = document.getElementById('resume-btn');
+  const pauseCodeBtn = document.getElementById('pause-code-btn');
   const pauseRestartBtn = document.getElementById('pause-restart-btn');
   const pauseBtn = document.getElementById('pause-btn');
   const muteBtn = document.getElementById('mute-btn');
@@ -407,6 +412,7 @@
   const gameoverWalletValueEl = document.getElementById('gameover-wallet-value');
   const restartBtn = document.getElementById('restart-btn');
   const gameoverShopBtn = document.getElementById('gameover-shop-btn');
+  const gameoverCodeBtn = document.getElementById('gameover-code-btn');
 
   const shopScreen = document.getElementById('shop-screen');
   const shopWalletValueEl = document.getElementById('shop-wallet-value');
@@ -414,6 +420,12 @@
   const shopPreviewNameEl = document.getElementById('shop-preview-name');
   const shopPreviewPerkEl = document.getElementById('shop-preview-perk');
   const shopGridEl = document.getElementById('shop-grid');
+
+  const codeScreen = document.getElementById('code-screen');
+  const codeInput = document.getElementById('code-input');
+  const codeFeedbackEl = document.getElementById('code-feedback');
+  const submitCodeBtn = document.getElementById('submit-code-btn');
+  const closeCodeBtn = document.getElementById('close-code-btn');
 
   // Hide fullscreen button on browsers that do not support Fullscreen API (e.g., iOS Safari)
   if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) {
@@ -961,6 +973,11 @@
   let trailAccum = 0;
   let toastTimeout = null;
 
+  // Secret Code & Lives state ("LOVE" -> 10 lives!)
+  let loveCodeActive = false;
+  let lives = 1;
+  let codeReturnState = 'menu';
+
   // Boss state
   let bossState = 'none';
   let bossLevel = 1;
@@ -997,6 +1014,9 @@
     bestValueEl.textContent = Math.max(bestScore, Math.floor(score)).toLocaleString();
     distValueEl.textContent = `${Math.floor(distance)}m`;
     hudCrystalsValueEl.textContent = crystalWallet.toLocaleString();
+    const showLives = loveCodeActive || lives > 1;
+    hudLivesPillEl.classList.toggle('hidden', !showLives);
+    if (showLives) hudLivesValueEl.textContent = String(lives);
     speedValueEl.textContent = (speed / BASE_SPEED).toFixed(1) + 'x';
 
     if (bossState === 'none') {
@@ -1519,8 +1539,10 @@
           spawnBurst(new THREE.Vector3(playerX, playerY, 0), 0x00f0ff, 20, 1.25);
           scene.remove(bp.mesh);
           bossProjectiles.splice(i, 1);
+        } else if (consumeLifeOrCrash(new THREE.Vector3(playerX, playerY, 0))) {
+          scene.remove(bp.mesh);
+          bossProjectiles.splice(i, 1);
         } else {
-          triggerCrash();
           return;
         }
       }
@@ -1574,6 +1596,7 @@
     isGrounded = true;
     jumpBufferTimer = 0;
     hasShield = activeChar.startShield;
+    lives = loveCodeActive ? 10 : 1;
     invulnTimer = 0;
     shakeTime = 0;
     nextSpawnDist = 24;
@@ -1590,10 +1613,12 @@
 
     startScreen.classList.add('hidden');
     shopScreen.classList.add('hidden');
+    codeScreen.classList.add('hidden');
     pauseScreen.classList.add('hidden');
     gameoverScreen.classList.add('hidden');
     hud.classList.remove('hidden');
     updateHUD();
+    if (loveCodeActive) showToast('❤️ LOVE CODE ACTIVE — 10 LIVES!');
   }
 
   function previewCharacter(charId) {
@@ -1715,6 +1740,77 @@
     else startScreen.classList.remove('hidden');
   }
 
+  // ---------- Secret Code Modal ("LOVE" -> 10 Lives) ----------
+  function openCodeModal(returnTo) {
+    sfx.init();
+    codeReturnState = returnTo;
+    state = 'code';
+    startScreen.classList.add('hidden');
+    gameoverScreen.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
+    codeScreen.classList.remove('hidden');
+
+    codeInput.value = '';
+    if (loveCodeActive) {
+      codeFeedbackEl.textContent = '❤️ CODE "LOVE" IS ACTIVE — 10 LIVES READY!';
+      codeFeedbackEl.className = 'code-feedback success';
+    } else {
+      codeFeedbackEl.className = 'code-feedback hidden';
+      codeFeedbackEl.textContent = '';
+    }
+    setTimeout(() => codeInput.focus(), 40);
+  }
+
+  function closeCodeModal() {
+    codeInput.blur();
+    codeScreen.classList.add('hidden');
+    state = codeReturnState;
+    if (codeReturnState === 'gameover') gameoverScreen.classList.remove('hidden');
+    else if (codeReturnState === 'paused') pauseScreen.classList.remove('hidden');
+    else startScreen.classList.remove('hidden');
+  }
+
+  function submitSecretCode() {
+    sfx.init();
+    const entered = codeInput.value.trim().toUpperCase();
+    if (entered === 'LOVE') {
+      loveCodeActive = true;
+      startLovePillEl.classList.remove('hidden');
+      if (codeReturnState === 'paused') {
+        lives = 10;
+        updateHUD();
+      }
+      sfx.buySuccess();
+      vibrate([40, 30, 80]);
+      codeFeedbackEl.textContent = '❤️ CODE "LOVE" ACTIVATED! 10 LIVES UNLOCKED!';
+      codeFeedbackEl.className = 'code-feedback success';
+      codeInput.value = '';
+    } else {
+      sfx.buyFail();
+      vibrate(40);
+      codeFeedbackEl.textContent = '❌ INVALID CODE — TRY AGAIN';
+      codeFeedbackEl.className = 'code-feedback error';
+    }
+  }
+
+  function consumeLifeOrCrash(impactPos) {
+    if (lives > 1) {
+      lives--;
+      invulnTimer = 1.35;
+      shakeTime = 0.34;
+      shakeIntensity = 0.46;
+      sfx.shieldBreak();
+      vibrate(70);
+      showToast(lives === 1 ? '❤️ LAST LIFE!' : `❤️ LIFE LOST — ${lives} LEFT!`);
+      spawnBurst(impactPos, 0xff2a85, 22, 1.3);
+      spawnBurst(impactPos, 0xffcc33, 12, 1.0);
+      updateHUD();
+      return true;
+    }
+    triggerCrash();
+    return false;
+  }
+
   function togglePause(forcePause = false) {
     if (state === 'playing') {
       state = 'paused';
@@ -1772,6 +1868,19 @@
   // ---------- Keyboard Input ----------
   window.addEventListener('keydown', (e) => {
     const code = e.code;
+
+    // While entering a secret code, let normal typing work without triggering game hotkeys
+    if (state === 'code' || document.activeElement === codeInput) {
+      if (code === 'Enter') {
+        e.preventDefault();
+        submitSecretCode();
+      } else if (code === 'Escape') {
+        e.preventDefault();
+        closeCodeModal();
+      }
+      return;
+    }
+
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(code)) e.preventDefault();
 
     if (code === 'ArrowLeft' || code === 'KeyA') keys.left = true;
@@ -1967,6 +2076,11 @@
   openShopBtn.addEventListener('click', () => openShop('menu'));
   gameoverShopBtn.addEventListener('click', () => openShop('gameover'));
   closeShopBtn.addEventListener('click', closeShop);
+  openCodeBtn.addEventListener('click', () => openCodeModal('menu'));
+  pauseCodeBtn.addEventListener('click', () => openCodeModal('paused'));
+  gameoverCodeBtn.addEventListener('click', () => openCodeModal('gameover'));
+  submitCodeBtn.addEventListener('click', submitSecretCode);
+  closeCodeBtn.addEventListener('click', closeCodeModal);
   resumeBtn.addEventListener('click', () => togglePause(false));
   pauseRestartBtn.addEventListener('click', startRun);
   pauseBtn.addEventListener('click', () => togglePause(false));
@@ -2185,8 +2299,10 @@
           spawnBurst(new THREE.Vector3(o.x, o.y, o.z), 0xff2a85, 14, 1.1);
           scene.remove(o.mesh);
           obstacles.splice(i, 1);
+        } else if (consumeLifeOrCrash(new THREE.Vector3(o.x, o.y, o.z))) {
+          scene.remove(o.mesh);
+          obstacles.splice(i, 1);
         } else {
-          triggerCrash();
           return;
         }
       }
@@ -2282,7 +2398,7 @@
 
     pollGamepad();
 
-    if (state === 'paused') {
+    if (state === 'paused' || (state === 'code' && codeReturnState === 'paused')) {
       renderer.render(scene, camera);
       return;
     }
@@ -2290,7 +2406,7 @@
     elapsed += dt;
     const camMetrics = getResponsiveCameraMetrics();
 
-    if (state === 'menu') {
+    if (state === 'menu' || (state === 'code' && codeReturnState === 'menu')) {
       const swayX = Math.sin(elapsed * 0.7) * 2.0;
       playerGroup.visible = true;
       hoverShadow.visible = true;
@@ -2355,7 +2471,7 @@
       updateScenery(dt, speed * 0.25);
       updateParticles(dt);
       if (dyingTimer <= 0) finishGameOver();
-    } else if (state === 'gameover') {
+    } else if (state === 'gameover' || (state === 'code' && codeReturnState === 'gameover')) {
       updateScenery(dt, 8);
       updateParticles(dt);
     }

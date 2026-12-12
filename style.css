@@ -153,6 +153,22 @@ html, body {
   animation: pulseDot 0.7s infinite ease-in-out;
 }
 
+.lives-pill {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffd6e8;
+  background: rgba(255, 42, 133, 0.25);
+  border: 1px solid rgba(255, 42, 133, 0.65);
+  box-shadow: 0 0 12px rgba(255, 42, 133, 0.35);
+}
+
+.lives-pill strong {
+  color: #ffffff;
+}
+
 .hud-center {
   display: flex;
   flex-direction: column;
@@ -531,6 +547,12 @@ html, body {
   border-color: rgba(255, 204, 51, 0.5);
 }
 
+.badge.pink {
+  color: #ff7ab8;
+  background: rgba(255, 42, 133, 0.16);
+  border-color: rgba(255, 42, 133, 0.5);
+}
+
 .title {
   font-size: clamp(32px, 8vw, 46px);
   font-weight: 900;
@@ -582,6 +604,93 @@ html, body {
 .crystal-pill {
   border-color: rgba(255, 204, 51, 0.35);
   background: rgba(255, 204, 51, 0.09);
+}
+
+.love-pill {
+  border-color: rgba(255, 42, 133, 0.6);
+  background: rgba(255, 42, 133, 0.18);
+  color: #ffd6e8;
+  box-shadow: 0 0 16px rgba(255, 42, 133, 0.3);
+}
+
+.love-pill strong {
+  color: #ff7ab8;
+}
+
+.dual-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.code-btn {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 42, 133, 0.55);
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #ffd6e8;
+  background: linear-gradient(135deg, rgba(255, 42, 133, 0.22), rgba(147, 51, 234, 0.24));
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.code-btn:hover {
+  transform: translateY(-1px);
+  border-color: #ff5ca8;
+  background: linear-gradient(135deg, rgba(255, 42, 133, 0.34), rgba(147, 51, 234, 0.34));
+  box-shadow: 0 8px 24px rgba(255, 42, 133, 0.26);
+}
+
+.code-sub {
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.code-input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(0, 240, 255, 0.4);
+  background: rgba(6, 5, 20, 0.85);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.code-input:focus {
+  border-color: var(--magenta);
+  box-shadow: 0 0 18px rgba(255, 42, 133, 0.35);
+}
+
+.code-feedback {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.code-feedback.success {
+  color: #ffd6e8;
+  background: rgba(255, 42, 133, 0.2);
+  border: 1px solid rgba(255, 42, 133, 0.55);
+}
+
+.code-feedback.error {
+  color: #ffb3b3;
+  background: rgba(255, 50, 50, 0.16);
+  border: 1px solid rgba(255, 80, 80, 0.5);
 }
 
 .primary-btn {

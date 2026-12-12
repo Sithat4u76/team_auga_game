@@ -36,6 +36,7 @@
           <div class="sub-row">
             <span class="sub-label">💎</span>
             <span id="hud-crystals-value" class="sub-value">0</span>
+            <span id="hud-lives-pill" class="lives-pill hidden">❤️ <strong id="hud-lives-value">10</strong></span>
           </div>
         </div>
 
@@ -111,11 +112,17 @@
           <div class="best-pill crystal-pill">
             💎 <strong id="start-wallet-value">0</strong>
           </div>
+          <div class="best-pill love-pill hidden" id="start-love-pill">
+            ❤️ <strong>10 LIVES</strong>
+          </div>
         </div>
 
         <div class="btn-stack main-actions">
           <button id="start-btn" class="primary-btn">LAUNCH RUN</button>
-          <button id="open-shop-btn" class="shop-btn">🛒 CHARACTER SHOP</button>
+          <div class="dual-btn-row">
+            <button id="open-shop-btn" class="shop-btn">🛒 SHOP</button>
+            <button id="open-code-btn" class="code-btn">🎁 ENTER CODE</button>
+          </div>
         </div>
 
         <div class="controls-grid desktop-controls">
@@ -149,6 +156,7 @@
         <h2 class="overlay-title">PAUSED</h2>
         <div class="btn-stack">
           <button id="resume-btn" class="primary-btn">RESUME</button>
+          <button id="pause-code-btn" class="code-btn">🎁 ENTER CODE</button>
           <button id="pause-restart-btn" class="secondary-btn">RESTART</button>
         </div>
       </div>
@@ -181,7 +189,10 @@
 
         <div class="btn-stack main-actions">
           <button id="restart-btn" class="primary-btn">PLAY AGAIN</button>
-          <button id="gameover-shop-btn" class="shop-btn">🛒 CHARACTER SHOP (💎 <span id="gameover-wallet-value">0</span>)</button>
+          <div class="dual-btn-row">
+            <button id="gameover-shop-btn" class="shop-btn">🛒 SHOP (💎 <span id="gameover-wallet-value">0</span>)</button>
+            <button id="gameover-code-btn" class="code-btn">🎁 ENTER CODE</button>
+          </div>
         </div>
         <p class="hint">Press <kbd>SPACE</kbd>, <kbd>ENTER</kbd>, or tap to launch immediately</p>
       </div>
@@ -210,6 +221,21 @@
         </div>
 
         <div id="shop-grid" class="shop-grid"></div>
+      </div>
+    </div>
+
+    <!-- Secret Code Modal -->
+    <div id="code-screen" class="overlay hidden">
+      <div class="panel compact">
+        <div class="badge pink">BONUS CODE</div>
+        <h2 class="overlay-title">ENTER CODE</h2>
+        <p class="subtitle code-sub">Type a secret code to unlock bonus lives for your run.</p>
+        <input id="code-input" class="code-input" type="text" maxlength="20" placeholder="ENTER CODE..." autocomplete="off" spellcheck="false" />
+        <div id="code-feedback" class="code-feedback hidden"></div>
+        <div class="btn-stack">
+          <button id="submit-code-btn" class="primary-btn">ACTIVATE CODE</button>
+          <button id="close-code-btn" class="secondary-btn">← BACK</button>
+        </div>
       </div>
     </div>
   </div>
